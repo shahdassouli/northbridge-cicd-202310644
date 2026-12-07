@@ -27,7 +27,7 @@ jobs:
           test -s Dockerfile
           test -s compose.yaml
           grep -Fq "Northbridge Digital Solutions" site/index.html
-          grep -Fq "Services" site/index.html
+          grep -Fq "Services-TEST-FAIL" site/index.html
           grep -Fq "Contact" site/index.html
           grep -Eq "Release: v[0-9]+" site/index.html
 
