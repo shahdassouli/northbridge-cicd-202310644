@@ -1,0 +1,35 @@
+
+name: Northbridge CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    name: Validate Website and Build Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate website files
+        run: |
+          test -s site/index.html
+          test -s Dockerfile
+          test -s compose.yaml
+          grep -Fq "Northbridge Digital Solutions" site/index.html
+          grep -Fq "Services" site/index.html
+          grep -Fq "Contact" site/index.html
+          grep -Eq "Release: v[0-9]+" site/index.html
+
+      - name: Build Docker image
+        run: docker build -t northbridge-website:ci .
