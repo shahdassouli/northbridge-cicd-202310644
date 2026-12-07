@@ -1,0 +1,32 @@
+
+name: Northbridge Manual Deployment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-deployment:
+    if: github.ref == 'refs/heads/main'
+    name: Prepare Deployment
+    runs-on: ubuntu-latest
+    environment: northbridge-production
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate deployment source
+        run: |
+          test -s site/index.html
+          test -s Dockerfile
+          test -s compose.yaml
+          grep -Fq "Northbridge Digital Solutions" site/index.html
+          grep -Fq "Release: v2" site/index.html
+
+      - name: Build deployment image
+        run: docker build -t northbridge-website:manual .
